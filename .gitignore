@@ -1,0 +1,15 @@
+# FastF1 API cache
+cache_dir/
+
+# Generated output files
+F1 data collection.xlsx
+class_imbalance_f1.png
+confusion_matrix_f1.png
+feature_importance_f1.png
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
