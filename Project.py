@@ -173,17 +173,41 @@ class F1PodiumPredictor:
 # Main Execution Block
 # ==========================================
 if __name__ == "__main__":
-    # 1. Fetch Data
-    fetcher = F1DataLoader(year=2023)
-    raw_df = fetcher.fetch_season_data(num_races=22)
 
-    print("\n--- Full Season Dataset Overview ---")
+    # Create an empty list to hold the dataframes for each year
+    all_years_data = []
+    years_to_fetch = [2023, 2024, 2025]
+
+    # 1. Loop through the years and fetch data
+    for current_year in years_to_fetch:
+        print(f"\n========== FETCHING {current_year} SEASON ==========")
+        fetcher = F1DataLoader(year=current_year)
+
+        # We use num_races=24 because 2024 and 2025 have 24 scheduled races.
+        # Your try/except block will safely skip any races that haven't happened yet!
+        yearly_df = fetcher.fetch_season_data(num_races=24)
+
+        # ADD A YEAR COLUMN: This is crucial so we know which year the data came from
+        if not yearly_df.empty:
+            yearly_df['Year'] = current_year
+            all_years_data.append(yearly_df)
+
+    # Combine all the yearly dataframes into one massive dataset
+    raw_df = pd.concat(all_years_data, ignore_index=True)
+
+    print("\n--- Multi-Season Dataset Overview ---")
     print(f"Total Rows: {raw_df.shape[0]}, Total Columns: {raw_df.shape[1]}")
+
+    # SAFETY CHECK
+    if raw_df.empty:
+        print("ERROR: No data was fetched! Check internet connection or fastf1 cache.")
+        exit()
+
     print(tabulate(raw_df.head(15), headers='keys', tablefmt='psql', showindex=False))
 
-
-
-    raw_df.to_excel('F1 data collection.xlsx', index=False, engine='openpyxl')
+    # Save the combined multi-year dataset
+    raw_df.to_excel('F1_data_collection_23_25.xlsx', index=False, engine='openpyxl')
+    print("Data successfully saved to 'F1_data_collection_23_25.xlsx'")
 
     # 2. Preprocess Data
     cleaner = F1DataProcessor(raw_df)
